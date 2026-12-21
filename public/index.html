@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff8fa" />
+    <meta name="description" content="Маленькая открытка для Евы. Отправь сердечко, чтобы добавить нашей истории тепла." />
+    <title>Для Евы — наша маленькая история</title>
+    <link rel="icon" href="./heart.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-glow page-glow-left" aria-hidden="true"></div>
+    <div class="page-glow page-glow-right" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <main class="page-shell">
+      <header class="topline">
+        <a class="wordmark" href="./" aria-label="Открытка для Евы">
+          <span class="wordmark-heart" aria-hidden="true">♥</span>
+          <span>маленькая история</span>
+        </a>
+        <div class="topline-actions">
+          <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Выключить тихий звук" title="Тихий звук включён"><span aria-hidden="true">♫</span></button>
+          <span class="live-badge"><span class="live-dot" aria-hidden="true"></span><span id="connection-label">мы на связи</span></span>
+        </div>
+      </header>
+
+      <section class="postcard" aria-labelledby="page-title">
+        <div class="postcard-inner">
+          <div class="eyebrow eyebrow-love"><span class="eyebrow-line" aria-hidden="true"></span>Я люблю тя)<span class="eyebrow-line" aria-hidden="true"></span></div>
+
+          <div class="intro-copy">
+            <p class="tiny-kicker">однажды всё стало чуточку красивее</p>
+            <h1 id="page-title">Ева, это<br /><span>только начало.</span></h1>
+            <p class="intro-text">Давай соберём здесь немного нашего тепла.</p>
+          </div>
+
+          <div class="days-together" aria-live="polite" aria-atomic="true">
+            <span class="days-flower" aria-hidden="true">✿</span>
+            <div class="days-copy">
+              <span class="days-kicker">день за днём — вместе</span>
+              <p><strong id="together-days">—</strong><span id="days-label">дней вместе</span></p>
+              <span class="days-since">с 3 декабря 2026</span>
+            </div>
+            <span class="days-sparkle" aria-hidden="true">✧</span>
+          </div>
+
+          <div class="heart-game" aria-labelledby="game-title">
+            <div class="game-heading">
+              <div>
+                <p class="tiny-kicker">наша коллекция тепла</p>
+                <h2 id="game-title">Сколько сердечек уже здесь?</h2>
+              </div>
+              <div class="counter-wrap" aria-live="polite" aria-atomic="true">
+                <span class="counter-number" id="heart-count">0</span>
+                <span class="counter-caption">сердечек</span>
+              </div>
+            </div>
+
+            <div class="progress-area">
+              <div class="progress-track" id="heart-progress" role="img" aria-label="Сердечки в этом круге: 0 из 7">
+                <span class="progress-fill" id="progress-fill"></span>
+                <span class="progress-heart" aria-hidden="true">♥</span>
+              </div>
+              <p class="progress-caption" id="progress-caption">Ещё 7 сердечек — и начнётся новый круг</p>
+            </div>
+
+            <button class="send-button" id="send-heart" type="button">
+              <span class="button-heart" aria-hidden="true">♥</span>
+              <span>Отправить сердечко</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <p class="game-note"><span aria-hidden="true">✦</span> Тапни и оставь здесь капельку любви</p>
+            <p class="save-message" id="save-message" role="status" aria-live="polite"></p>
+            <div class="scene-unlock" id="scene-unlock" hidden>
+              <span class="scene-unlock-heart" aria-hidden="true">♥</span>
+              <span>Большая сцена уже ждёт</span>
+              <button id="replay-scene" type="button">Посмотреть</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <p class="outside-note" id="counter-note">каждый тап считается · счётчик общий для всех</p>
+    </main>
+
+    <div class="heart-layer" id="heart-layer" aria-hidden="true"></div>
+
+    <section class="cutscene" id="cutscene" role="dialog" aria-modal="true" aria-labelledby="cutscene-title" aria-hidden="true" hidden>
+      <button class="cutscene-backdrop" id="cutscene-backdrop" type="button" tabindex="-1" aria-label="Закрыть сцену"></button>
+      <div class="cutscene-card">
+        <button class="cutscene-close" id="close-scene" type="button" aria-label="Закрыть сцену">×</button>
+        <div class="scene-art">
+          <svg class="winter-scene" viewBox="0 0 720 370" role="img" aria-labelledby="scene-art-title scene-art-description">
+            <title id="scene-art-title">Зимняя встреча</title>
+            <desc id="scene-art-description">Парень в белой куртке, чёрном шарфе и серых брюках идёт навстречу Еве в чёрной куртке, юбке, колготках и с длинными чёрными волосами.</desc>
+            <defs>
+              <linearGradient id="winter-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e8dce9" />
+                <stop offset=".68" stop-color="#f6e5e9" />
+                <stop offset="1" stop-color="#f8e9e9" />
+              </linearGradient>
+              <linearGradient id="snow-ground" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fffafa" />
+                <stop offset="1" stop-color="#e7edf1" />
+              </linearGradient>
+              <linearGradient id="coat-white" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fffefd" />
+                <stop offset="1" stop-color="#dce3e5" />
+              </linearGradient>
+              <linearGradient id="coat-black" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#33313a" />
+                <stop offset="1" stop-color="#4b4650" />
+              </linearGradient>
+            </defs>
+            <rect width="720" height="370" rx="13" fill="url(#winter-sky)" />
+            <circle cx="560" cy="79" r="37" fill="#fff8ed" opacity=".77" />
+            <circle cx="560" cy="79" r="52" fill="#fff7f2" opacity=".19" />
+            <path d="M0 206C78 184 135 205 214 192S355 174 423 196s129 9 177-5 80 4 120-7v186H0Z" fill="#d9dce6" opacity=".48" />
+            <path d="M0 242c88-25 151 3 238-8s138-24 220-4 176 8 262-11v151H0Z" fill="url(#snow-ground)" />
+            <path d="M0 307c113-18 205 11 318-2s255-12 402 4v61H0Z" fill="#fffdfd" opacity=".83" />
+            <path d="M82 242v-60m0 22-25-30m25 46 27-35m-27 53-32-21m32 28 36-26" fill="none" stroke="#8f929d" stroke-width="8" stroke-linecap="round" opacity=".58" />
+            <path d="M640 241v-88m0 30-28-34m28 49 29-40m-29 54-34-23m34 32 34-28" fill="none" stroke="#9295a1" stroke-width="9" stroke-linecap="round" opacity=".48" />
+            <g fill="#fff" opacity=".7">
+              <circle class="snowflake snowflake-a" cx="135" cy="95" r="2.5" /><circle class="snowflake snowflake-b" cx="245" cy="68" r="2" />
+              <circle class="snowflake snowflake-c" cx="358" cy="111" r="2.5" /><circle class="snowflake snowflake-d" cx="470" cy="53" r="2" />
+              <circle class="snowflake snowflake-e" cx="603" cy="145" r="2.5" /><circle class="snowflake snowflake-f" cx="315" cy="184" r="2" />
+            </g>
+            <ellipse cx="273" cy="318" rx="49" ry="9" fill="#c9cbd5" opacity=".5" />
+            <ellipse cx="449" cy="318" rx="44" ry="8" fill="#c9cbd5" opacity=".45" />
+
+            <g class="scene-person scene-guy" transform="translate(221 114)">
+              <g class="guy-leg guy-leg-left">
+                <path d="M-15 101l-3 78 17 2 11-72" fill="#858b96" stroke="#777f8b" stroke-width="2" />
+                <path d="M-19 177l-2 12q-1 6 6 7h20q5-1 2-6l-9-10Z" fill="#3e4148" />
+              </g>
+              <g class="guy-leg guy-leg-right">
+                <path d="M4 104l10 74 16-2 1-76" fill="#969ba5" stroke="#777f8b" stroke-width="2" />
+                <path d="M14 176l4 13q1 6 7 6h19q5-2 1-7l-14-14Z" fill="#3e4148" />
+              </g>
+              <g class="guy-upper-body" transform="translate(5 0)">
+                <path d="M-23 39Q0 30 23 39L29 50 25 95Q0 104-25 95L-29 50Z" fill="url(#coat-white)" stroke="#cfd8da" stroke-width="2" />
+                <path d="M-16 38Q-9 32 0 33Q10 32 16 38L11 46 0 42-11 46Z" fill="#f4f6f6" stroke="#cbd4d6" stroke-width="1.4" />
+                <path d="M-12 32Q0 36 12 32L11 39Q0 42-11 39Z" fill="#26252b" />
+                <path d="M-4 38L4 38 6 50 2 54-5 51Z" fill="#1f1f25" />
+                <path d="M-22 43Q-31 47-32 58L-30 77Q-28 91-21 99L-16 108Q-13 113-9 110L-9 106-16 97Q-18 91-17 83L-15 61-13 52Z" fill="url(#coat-white)" stroke="#cfd8da" stroke-width="2" />
+                <path d="M22 43Q31 47 32 58L30 77Q28 91 21 99L16 108Q13 113 9 110L9 106 16 97Q18 91 17 83L15 61 13 52Z" fill="url(#coat-white)" stroke="#cfd8da" stroke-width="2" />
+                <path d="M-30 77l9 1m42-1 9-1" fill="none" stroke="#c2cdd0" stroke-width="2" />
+                <path d="M-21 61Q0 66 21 61M-23 78Q0 83 23 78" fill="none" stroke="#e1e7e8" stroke-width="1.5" />
+                <path d="M-25 94Q0 102 25 94L23 101Q0 108-23 101Z" fill="#dce3e5" stroke="#cbd4d6" stroke-width="1.2" />
+                <path d="M0 54v41" stroke="#bec8cb" stroke-width="1.7" />
+                <rect x="1" y="67" width="3" height="7" rx="1" fill="#aeb9bc" />
+                <path d="M-19 108l10 7m19-7-10 7" fill="none" stroke="#707985" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="0" cy="17" r="17" fill="#efc7b3" />
+                <path d="M-19 14q-4-8-1-16l-4-6 10 3q2-9 10-10l-2 8q9-8 17-3l1-7 6 10q8 9 2 21-5-7-11-8-5 5-11 5-8 0-17 7Z" fill="#3b302e" />
+                <path d="M-15 22q6 4 11 0m8 0q5 4 10 0" fill="none" stroke="#8d5e59" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M-3 30q4 5 8 0" fill="none" stroke="#b66d6e" stroke-width="1.5" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <g class="scene-person scene-eva" transform="translate(484 116)">
+              <path class="eva-hair" d="M-18 17Q-20 0-9-7Q2-12 11-4Q18 3 15 17L11 24Q7 16 1 14Q-7 13-13 25Z" fill="#17161c" />
+              <g class="eva-leg eva-leg-left">
+                <path d="M-15 106l3 69 13 1 4-68" fill="#25262c" />
+                <path d="M-13 173l-1 12q0 5 6 5h14q4-1 2-5l-7-11Z" fill="#302b32" />
+              </g>
+              <g class="eva-leg eva-leg-right">
+                <path d="M5 108l7 67 13-2-3-71" fill="#25262c" />
+                <path d="M14 173l3 12q1 5 7 5h14q4-2 0-6l-11-12Z" fill="#302b32" />
+              </g>
+              <path d="M-26 40q26-15 50 0l11 44q-32 13-69 0l7-31Z" fill="url(#coat-black)" stroke="#25242b" stroke-width="2" />
+              <path d="M-20 78q24 8 48 0l-4 28q-21 9-43 0Z" fill="#17191f" />
+              <path d="M-24 44q-12 19-7 39l8 13 8-4-7-16 11-24" fill="url(#coat-black)" stroke="#25242b" stroke-width="2" />
+              <path d="M22 44q13 17 10 38l-8 14-8-4 7-16-11-24" fill="url(#coat-black)" stroke="#25242b" stroke-width="2" />
+              <path class="eva-long-locks" d="M-15 28Q-22 42-20 61L-17 85Q-16 91-11 90Q-6 89-9 82L-12 57Q-13 42-5 30Z" fill="#17161c" stroke="#111015" stroke-width="1" />
+              <path class="eva-long-locks" d="M8 28Q16 40 17 57L20 84Q21 90 26 88Q30 86 26 79L23 52Q21 37 13 25Z" fill="#17161c" stroke="#111015" stroke-width="1" />
+              <path d="M-16 39Q-18 58-14 82M13 38Q17 56 20 80" fill="none" stroke="#8a808e" stroke-width="2.2" stroke-linecap="round" opacity=".9" />
+              <path d="M-13 84v12m25-12v12" stroke="#767078" stroke-width="1.5" />
+              <circle cx="-3" cy="18" r="17" fill="#f0cbb7" />
+              <path d="M-18 14Q-17-2-6-7Q5-10 12-1Q17 6 14 15Q9 10 5 10Q0 9-4 13Q-9 18-13 20L-19 22Z" fill="#17161c" />
+              <path d="M-2 0Q2 6 1 11" fill="none" stroke="#716977" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M-10 21q4 3 8 0m7 0q4 3 8 0" fill="none" stroke="#90655d" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M-4 29q4 4 8 0" fill="none" stroke="#b76c75" stroke-width="1.5" stroke-linecap="round" />
+            </g>
+
+            <g class="scene-meet-heart" transform="translate(360 157)">
+              <path d="M0 27S-32 9-32-9c0-10 7-16 16-16 7 0 13 4 16 10 3-6 9-10 16-10 9 0 16 6 16 16C32 9 0 27 0 27Z" fill="#d86789" />
+              <path d="M-12-9q3-5 8-2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8" />
+            </g>
+            <g class="scene-twinkle" fill="#d58ba0">
+              <path d="M346 123v14m-7-7h14m-7-7-5 14m10-14 5 14" /><path d="M386 186v10m-5-5h10" />
+            </g>
+            <path d="M315 338q45-13 90 0" fill="none" stroke="#e9bdc9" stroke-width="2" stroke-linecap="round" opacity=".7" />
+          </svg>
+        </div>
+        <div class="cutscene-copy">
+          <p>однажды зимой</p>
+          <h2 id="cutscene-title">И вот мы идём<br /><span>навстречу друг другу.</span></h2>
+          <div class="cutscene-divider"><span>✦</span></div>
+        </div>
+        <button class="scene-again" id="scene-again" type="button">Ещё раз прожить этот момент <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+  </body>
+</html>

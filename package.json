@@ -1,0 +1,13 @@
+{
+  "name": "eva-heart-postcard",
+  "version": "1.0.0",
+  "private": false,
+  "description": "A tiny shared heart counter and pink postcard for Eva.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -23,7 +23,15 @@ let messageTimer;
 let audioContext;
 let soundEnabled = true;
 let localMode = false;
+let remoteMode = false;
+let remoteRefreshTimer;
+let pendingSyncPromise;
+let pendingHeartsInMemory = 0;
 const localCountKey = "eva-heart-postcard-count";
+const localPendingKey = "eva-heart-postcard-pending";
+const isGitHubPages = window.location.hostname === "perkusrak797.github.io";
+const remoteCounterEndpoint = "https://countapi.mileshilliard.com/api/v1";
+const remoteCounterKey = "eva_postcard_hearts_20261222_9f7c2d81a4";
 
 try {
   soundEnabled = localStorage.getItem("eva-postcard-sound") !== "off";
@@ -190,6 +198,19 @@ async function fetchCurrentCount({ allowDecrease = false } = {}) {
   renderCount(data.count, { allowDecrease });
 }
 
+async function fetchRemoteCount({ increment = false } = {}) {
+  const action = increment ? "hit" : "get";
+  const url = `${remoteCounterEndpoint}/${action}/${remoteCounterKey}`;
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error("Shared count request failed");
+  const data = await response.json();
+  const remoteCount = Number(data.value);
+  if (!Number.isSafeInteger(remoteCount) || remoteCount < 0) {
+    throw new Error("Shared count response was invalid");
+  }
+  return remoteCount;
+}
+
 function readLocalHeartCount() {
   try {
     const saved = Number(localStorage.getItem(localCountKey) || 0);
@@ -207,7 +228,45 @@ function writeLocalHeartCount(value) {
   }
 }
 
+function readPendingHearts() {
+  try {
+    const saved = Number(localStorage.getItem(localPendingKey) || 0);
+    return Math.max(pendingHeartsInMemory, Number.isSafeInteger(saved) && saved > 0 ? saved : 0);
+  } catch {
+    return pendingHeartsInMemory;
+  }
+}
+
+function writePendingHearts(value) {
+  pendingHeartsInMemory = Math.max(0, value);
+  try {
+    localStorage.setItem(localPendingKey, String(pendingHeartsInMemory));
+  } catch {
+    // Keep retryable heart taps in memory if browser storage is unavailable.
+  }
+}
+
+function flushPendingHearts() {
+  if (pendingSyncPromise) return pendingSyncPromise;
+  pendingSyncPromise = (async () => {
+    while (true) {
+      while (readPendingHearts() > 0) {
+        await fetchRemoteCount({ increment: true });
+        writePendingHearts(readPendingHearts() - 1);
+      }
+      const current = await fetchRemoteCount();
+      if (readPendingHearts() === 0) return current;
+    }
+  })();
+  return pendingSyncPromise.finally(() => {
+    pendingSyncPromise = undefined;
+  });
+}
+
 function useLocalCounter() {
+  remoteMode = false;
+  window.clearInterval(remoteRefreshTimer);
+  remoteRefreshTimer = undefined;
   if (!localMode) {
     writeLocalHeartCount(Math.max(readLocalHeartCount(), count));
     localMode = true;
@@ -220,11 +279,44 @@ function useLocalCounter() {
   renderCount(savedCount, { allowDecrease: true });
 }
 
-function useSharedCounter() {
+function useSharedCounter({ remote = false } = {}) {
   localMode = false;
-  connectionLabel.textContent = "мы на связи";
-  connectionLabel.parentElement.classList.remove("is-offline", "is-local");
-  counterNote.textContent = "каждый тап считается · счётчик общий для всех";
+  remoteMode = remote;
+  connectionLabel.textContent = remote ? "общий счётчик" : "мы на связи";
+  connectionLabel.parentElement.classList.remove("is-offline", "is-local", "is-remote");
+  if (remote) connectionLabel.parentElement.classList.add("is-remote");
+  counterNote.textContent = remote
+    ? "сердечки синхронизируются на всех устройствах"
+    : "каждый тап считается · счётчик общий для всех";
+}
+
+function startRemoteUpdates() {
+  window.clearInterval(remoteRefreshTimer);
+  remoteRefreshTimer = window.setInterval(async () => {
+    if (!remoteMode || document.hidden) return;
+    try {
+      renderCount(await flushPendingHearts());
+      connectionLabel.textContent = "общий счётчик";
+      connectionLabel.parentElement.classList.remove("is-offline");
+    } catch {
+      connectionLabel.textContent = "восстанавливаем связь";
+      connectionLabel.parentElement.classList.add("is-offline");
+    }
+  }, 10_000);
+}
+
+function startRemoteRetry() {
+  window.clearInterval(remoteRefreshTimer);
+  remoteRefreshTimer = window.setInterval(async () => {
+    if (!isGitHubPages || !localMode || document.hidden) return;
+    try {
+      renderCount(await flushPendingHearts(), { allowDecrease: true });
+      useSharedCounter({ remote: true });
+      startRemoteUpdates();
+    } catch {
+      // Keep the local counter active and retry on the next interval.
+    }
+  }, 30_000);
 }
 
 button.addEventListener("click", async () => {
@@ -236,8 +328,28 @@ button.addEventListener("click", async () => {
   if (localMode) {
     const nextCount = readLocalHeartCount() + 1;
     writeLocalHeartCount(nextCount);
+    if (isGitHubPages) writePendingHearts(readPendingHearts() + 1);
     renderCount(nextCount, { animate: true });
     showMessage("Сердечко долетело 💌");
+    return;
+  }
+
+  if (remoteMode) {
+    writePendingHearts(readPendingHearts() + 1);
+    try {
+      const nextCount = await flushPendingHearts();
+      renderCount(nextCount, { animate: true });
+      connectionLabel.textContent = "общий счётчик";
+      connectionLabel.parentElement.classList.remove("is-offline");
+      showMessage("Сердечко долетело 💌");
+    } catch {
+      const localCount = Math.max(readLocalHeartCount(), count) + 1;
+      writeLocalHeartCount(localCount);
+      renderCount(localCount, { animate: true });
+      connectionLabel.textContent = "восстанавливаем связь";
+      connectionLabel.parentElement.classList.add("is-offline");
+      showMessage("Сердечко сохранено, синхронизируем 💌");
+    }
     return;
   }
 
@@ -280,6 +392,18 @@ async function connect() {
     await fetchCurrentCount();
     useSharedCounter();
   } catch {
+    if (isGitHubPages) {
+      try {
+        renderCount(await flushPendingHearts(), { allowDecrease: true });
+        useSharedCounter({ remote: true });
+        startRemoteUpdates();
+        return;
+      } catch {
+        useLocalCounter();
+        startRemoteRetry();
+        return;
+      }
+    }
     useLocalCounter();
     return;
   }
